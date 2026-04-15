@@ -70,6 +70,7 @@ const notesSlice = createSlice({
         },
         clearAllTags: (state) => {
             state.activeTags = [];
+            state.activeSubTags = [];
         },
         clearAllSubTags: (state) => {
             state.activeSubTags = [];

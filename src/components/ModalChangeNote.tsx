@@ -2,6 +2,7 @@ import { Modal, Form, Input } from 'antd';
 import {useEffect} from 'react';
 import type {Note} from '../types/note.ts';
 import {useI18n} from "../hooks/useI18n.ts";
+import {prepareTags} from "../utils/normalizeTagsDB.ts";
 
 
 interface ModalChangeNoteProps {
@@ -34,7 +35,7 @@ export function ModalChangeNote({
 
         try {
             const values = await form.validateFields();
-            const updatedTags = values.tags ? Array.from(new Set(values.tags.trim().split(/\s+/))) : [];
+            const updatedTags = values.tags ? prepareTags(values.tags) : [];
             const updatedHeader = values.header ? values.header.trim() : null;
 
             const updatedNote: Note = {
