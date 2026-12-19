@@ -8,11 +8,13 @@ import LoginPage from '../pages/LoginPage';
 import SignupPage from '../pages/SignupPage';
 import Page404 from '../pages/Page404.tsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.tsx';
+import WavesPage from '../pages/WavesPage.tsx';
 
 export function AppRouter() {
     return (
         <BrowserRouter>
             <Routes>
+                <Route path="/waves" element={<WavesPage />} />
 
                 <Route element={<AppLayout />}>
 
