@@ -14,6 +14,7 @@ export function AppRouter() {
     return (
         <BrowserRouter>
             <Routes>
+                <Route path="/ascii" element={<WavesPage />} />
                 <Route path="/waves" element={<WavesPage />} />
 
                 <Route element={<AppLayout />}>

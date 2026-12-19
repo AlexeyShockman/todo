@@ -9,7 +9,7 @@ export const dictionary = {
                 login: 'Авторизация',
             },
             buttons: {
-                exit: 'Выйти'
+                test: 'Тест', exit: 'Выйти'
             },
             theme: {
                 dark: 'Тёмная',
@@ -146,7 +146,7 @@ export const dictionary = {
                 login: 'Login',
             },
             buttons: {
-                exit: 'Logout',
+                test: 'Test', exit: 'Logout',
             },
             theme: {
                 dark: 'Dark',

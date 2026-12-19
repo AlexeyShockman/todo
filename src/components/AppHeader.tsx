@@ -38,7 +38,8 @@ export function AppHeader () {
             <div style={{ color: token.colorWarning, fontWeight: 700, fontSize: '14px' }}>
                 TO DO LIST
             </div>
-            <Space size='middle' >
+            <Space size={8} style={{overflowX:'auto',whiteSpace:'nowrap'}} >
+                <Button size='small' onClick={() => navigate('/ascii')}>{t.header.buttons.test}</Button>
                 <ThemeToggle />
                 <LangToggle />
                 {user && user.email ? (
