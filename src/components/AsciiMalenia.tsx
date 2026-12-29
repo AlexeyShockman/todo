@@ -4,6 +4,7 @@ import {
     paintEnvironment,
     paintCloth,
     paintHair,
+    paintLongHair,
     paintAtmosphere,
 } from './malenia/illustration';
 
@@ -17,6 +18,7 @@ type Props = {
     symbols?: string;
     fps?: number;
     paused?: boolean;
+    variant?: 1 | 2;
 };
 
 type RGB = [number, number, number];
@@ -48,6 +50,7 @@ export default function AsciiMalenia({
     symbols = maleniaSymbols,
     fps = 30,
     paused = false,
+    variant = 1,
 }: Props) {
     const ref = useRef<HTMLCanvasElement>(null);
     const time = useRef(0);
@@ -118,14 +121,15 @@ export default function AsciiMalenia({
             field.save();
             actorTransform(field);
             paintCloth(field, t, wind);
-            paintHair(field, t, wind);
+            if (variant === 2) paintLongHair(field, t, wind);
+            else paintHair(field, t, wind);
             field.restore();
             field.restore();
             field.drawImage(staticLayer, 0, 0);
             field.save();
             field.scale(cols / 440, rows / 440);
             actorTransform(field);
-            paintAtmosphere(field, t, wind);
+            paintAtmosphere(field, t, wind, variant === 2);
             field.restore();
             const pixels = field.getImageData(0, 0, cols, rows).data;
             outputPixels.fill(bgPixel);
@@ -236,7 +240,7 @@ export default function AsciiMalenia({
             fixed.setTransform(cols / 440, 0, 0, rows / 440, 0, 0);
             fixed.clearRect(0, 0, 440, 440);
             actorTransform(fixed);
-            paintWarrior(fixed);
+            paintWarrior(fixed, variant === 2);
             atlas.width = cw * glyphs.length;
             atlas.height = ch * STEPS * MATERIALS;
             ink.globalAlpha = 1;
@@ -304,6 +308,7 @@ export default function AsciiMalenia({
         symbols,
         fps,
         paused,
+        variant,
     ]);
     return (
         <canvas
