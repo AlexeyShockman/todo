@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Button, Input, Typography, theme } from 'antd';
 import { Link } from 'react-router-dom';
 import Scene from '../components/Scene';
 import AsciiWaves from '../components/AsciiWaves';
+import { maleniaColors, maleniaSymbols } from '../components/malenia/defaults';
 import { useLang } from '../i18n/LangContext';
 import './WavesPage.css';
+
+const AsciiMalenia = lazy(() => import('../components/AsciiMalenia'));
 
 const initialSettings = {
     size: 480,
@@ -129,8 +132,8 @@ export default function WavesPage() {
     const { token } = theme.useToken();
     const { lang } = useLang();
     const t = copy[lang];
-    const names = ['Wave', 'Moon', 'Embers', 'Beacon'] as const;
-    const labels = lang === 'ru' ? ['Wave', 'Луна', 'Костёр', 'Маяк'] : names;
+    const names = ['Wave', 'Moon', 'Embers', 'Beacon', 'Malenia'] as const;
+    const labels = lang === 'ru' ? ['Wave', 'Луна', 'Костёр', 'Маяк', 'Маления'] : names;
     const [index, select] = useState(0);
     const scene = names[index];
     const defaults = [
@@ -156,9 +159,13 @@ export default function WavesPage() {
             foam: '#fff6cd',
             sand: '#ffa35b',
         },
+        maleniaColors,
     ];
+    const defaultSettings = (i: number) => i === 4
+        ? { ...initialSettings, fontSize: 3, symbols: maleniaSymbols }
+        : { ...initialSettings };
     const [profiles, update] = useState(
-        defaults.map((colors) => ({ settings: initialSettings, colors })),
+        defaults.map((colors, i) => ({ settings: defaultSettings(i), colors })),
     );
     const { settings, colors } = profiles[index];
     function change(patch: Partial<(typeof profiles)[number]>) {
@@ -168,16 +175,19 @@ export default function WavesPage() {
     }
     const intensity =
         lang === 'ru'
-            ? ['', 'Высота прыжков', 'Высота пламени', 'Высота волн']
-            : ['', 'Jump height', 'Flame height', 'Wave height'];
+            ? ['', 'Высота прыжков', 'Высота пламени', 'Высота волн', 'Сила ветра']
+            : ['', 'Jump height', 'Flame height', 'Wave height', 'Wind strength'];
     const palette =
         lang === 'ru'
             ? ['Фон', 'Тени', 'Полутона', 'Свет', 'Акцент']
             : ['Background', 'Shadow', 'Midtone', 'Light', 'Accent'];
+    const maleniaPalette = lang === 'ru'
+        ? ['Фон', 'Тени брони', 'Сталь', 'Блики', 'Плащ и лепестки']
+        : ['Background', 'Armour shadows', 'Steel', 'Highlights', 'Cape and petals'];
     const { size, ...waveOptions } = settings;
 
     function reset() {
-        change({ settings: initialSettings, colors: defaults[index] });
+        change({ settings: defaultSettings(index), colors: defaults[index] });
     }
 
     return (
@@ -226,10 +236,21 @@ export default function WavesPage() {
                             height="100%"
                             style={{ position: 'absolute', inset: 0 }}
                         />
+                    ) : scene === 'Malenia' ? (
+                        <Suspense fallback={null}>
+                            <AsciiMalenia {...waveOptions} colors={colors} />
+                        </Suspense>
                     ) : (
                         <Scene name={scene} {...waveOptions} colors={colors} />
                     )}
                 </div>
+
+                {scene === 'Malenia' && (
+                    <Typography.Paragraph style={{ textAlign: 'center', marginTop: 8, marginBottom: 0 }} type="secondary">
+                        {lang === 'ru' ? 'Вдохновение: ' : 'Inspired by: '}
+                        <a href="https://www.instagram.com/reel/DgQSV2bz4Xj/" target="_blank" rel="noopener noreferrer">@dwcminh.ascii</a>
+                    </Typography.Paragraph>
+                )}
 
                 <section
                     className="waves-page__panel"
@@ -263,10 +284,9 @@ export default function WavesPage() {
                         {sliders
                             .filter(
                                 ({ key }) =>
-                                    !index ||
-                                    !['shore', 'slope', 'fontSize'].includes(
-                                        key,
-                                    ),
+                                    !index || (scene === 'Malenia'
+                                        ? !['shore', 'slope'].includes(key)
+                                        : !['shore', 'slope', 'fontSize'].includes(key)),
                             )
                             .map(({ key, min, max, step, unit, ...label }) => (
                                 <div className="waves-page__slider" key={key}>
@@ -285,8 +305,8 @@ export default function WavesPage() {
                                     <input
                                         id={`waves-${key}`}
                                         type="range"
-                                        min={min}
-                                        max={max}
+                                        min={scene === 'Malenia' && key === 'fontSize' ? 2 : min}
+                                        max={scene === 'Malenia' && key === 'fontSize' ? 14 : max}
                                         step={step}
                                         value={settings[key]}
                                         onChange={(event) => {
@@ -305,7 +325,7 @@ export default function WavesPage() {
                             ))}
                     </div>
 
-                    {!index && (
+                    {(!index || scene === 'Malenia') && (
                         <div className="waves-page__symbols">
                             <label htmlFor="waves-symbols">{t.symbols}</label>
                             <Input
@@ -348,7 +368,7 @@ export default function WavesPage() {
                                             });
                                         }}
                                     />
-                                    {index ? palette[i] : label[lang]}
+                                    {scene === 'Malenia' ? maleniaPalette[i] : index ? palette[i] : label[lang]}
                                 </label>
                             ))}
                         </div>
