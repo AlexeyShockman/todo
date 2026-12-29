@@ -53,7 +53,7 @@ const metal = (
     ]);
 
 // Draw the stationary armour, skirt and blade just once at a given resolution.
-export function paintWarrior(c: CanvasRenderingContext2D) {
+export function paintWarrior(c: CanvasRenderingContext2D, longBlade = false) {
     c.lineCap = 'round';
     c.lineJoin = 'round';
     // Long skirt, asymmetric tassets, and metal greaves. Layered pleats catch the light.
@@ -142,19 +142,38 @@ export function paintWarrior(c: CanvasRenderingContext2D) {
     line(c, 'M144 224 L126 253', gray(121), 5);
     line(c, 'M145 226 L127 252', gray(204), 1.4);
     line(c, 'M117 245 Q130 247 140 259', gray(182), 4);
-    fill(
-        c,
-        'M126 249 Q98 294 66 333 Q42 363 24 375 Q52 366 80 341 Q110 309 135 255 Z',
-        shade(c, 57, 345, 126, 259, [
-            [0, gray(116)],
-            [0.18, gray(236)],
-            [0.44, gray(114)],
-            [0.8, gray(212)],
-            [1, gray(96)],
-        ]),
-    );
-    line(c, 'M133 253 Q106 305 75 342 Q47 367 24 375', gray(231), 1.5);
-    line(c, 'M129 254 Q102 304 69 342 Q45 367 28 374', gray(45), 1.2);
+    if (longBlade) {
+        // Hand of Malenia-inspired blade: longer, slim and curved, stretching almost to the ground.
+        // Keep the gauntlet and guard fixed so the pose stays identical to v1.
+        fill(
+            c,
+            'M128 250 C102 313 46 389 7 429 C50 393 108 315 133 253 Z',
+            shade(c, 7, 429, 130, 251, [
+                [0, gray(178)],
+                [0.18, gray(232)],
+                [0.52, gray(145)],
+                [0.8, gray(220)],
+                [1, gray(123)],
+            ]),
+        );
+        line(c, 'M133 253 C108 315 50 393 7 429', gray(242), 1.1);
+        line(c, 'M130 252 C104 314 48 390 7 429', gray(85), 0.7);
+        line(c, 'M130 253 C106 315 49 391 9 427', gray(194), 0.65);
+    } else {
+        fill(
+            c,
+            'M126 249 Q98 294 66 333 Q42 363 24 375 Q52 366 80 341 Q110 309 135 255 Z',
+            shade(c, 57, 345, 126, 259, [
+                [0, gray(116)],
+                [0.18, gray(236)],
+                [0.44, gray(114)],
+                [0.8, gray(212)],
+                [1, gray(96)],
+            ]),
+        );
+        line(c, 'M133 253 Q106 305 75 342 Q47 367 24 375', gray(231), 1.5);
+        line(c, 'M129 254 Q102 304 69 342 Q45 367 28 374', gray(45), 1.2);
+    }
     // Breastplate and waist. Contour is deliberately thin at the belt.
     fill(
         c,
@@ -490,10 +509,78 @@ export function paintHair(
     }
 }
 
+// In v2 the hair is a collection of fixed-length articulated strands. Integrating
+// the segment tangents preserves their length; gusts propagate outwards from the
+// roots with a phase lag, and gravity pulls the ends down between gusts.
+const hairStrands = Array.from({ length: 92 }, (_, i) => {
+    const a = i / 91;
+    return {
+        x: 222 + a * 9,
+        y: 63 + a * 43,
+        length: 88 + hash(i + 800) * 88,
+        angle: 0.1 + a * 0.34,
+        phase: (a - 0.5) * 1.3 + hash(i + 92) * 0.44,
+        width: 1.05 + hash(i + 68) * 1.65,
+        light: 142 + Math.round(hash(i + 99) * 82),
+    };
+});
+export function paintLongHair(
+    c: CanvasRenderingContext2D,
+    t: number,
+    wind: number,
+) {
+    const segments = 14;
+    for (const strand of hairStrands) {
+        const { x, y, length, angle, phase, width, light } = strand;
+        const step = length / segments;
+        let px = x,
+            py = y;
+        const points: { x: number; y: number }[] = [{ x, y }];
+        for (let j = 1; j <= segments; j++) {
+            const u = (j - 0.5) / segments;
+            // Delayed gust, secondary ripple, small variation per bundle, progressive droop.
+            const lift = wind * (0.13 + 0.19 * sin(t * 1.13 - u * 2.8));
+            const wave =
+                wind *
+                u *
+                (0.29 * sin(t * 2.11 - u * 6.4 + phase) +
+                    0.1 * sin(t * 3.4 - u * 10.2 + phase * 2));
+            const tangent = angle + 0.62 * u * u - lift * u + wave;
+            px += step * Math.cos(tangent);
+            py += step * Math.sin(tangent);
+            points.push({ x: px, y: py });
+        }
+        const g = shade(c, x, y, px, py, [
+            [0, gray(72)],
+            [0.21, gray(light)],
+            [0.58, gray(Math.max(90, light - 24))],
+            [0.84, gray(Math.round(light * 0.63))],
+            [1, gray(30)],
+        ]);
+        c.strokeStyle = g;
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(x, y);
+        for (let j = 1; j < points.length - 1; j++) {
+            const p = points[j],
+                next = points[j + 1];
+            c.quadraticCurveTo(
+                p.x,
+                p.y,
+                (p.x + next.x) * 0.5,
+                (p.y + next.y) * 0.5,
+            );
+        }
+        c.lineTo(px, py);
+        c.stroke();
+    }
+}
+
 export function paintAtmosphere(
     c: CanvasRenderingContext2D,
     t: number,
     wind: number,
+    longBlade = false,
 ) {
     // Red petals drift sideways, gold dust rises from the grass, steel glints travel down the blade.
     for (let i = 0; i < 45; i++) {
@@ -524,14 +611,14 @@ export function paintAtmosphere(
         const q = 1 - s;
         const x =
             q * q * q * 133 +
-            3 * q * q * s * 106 +
-            3 * q * s * s * 47 +
-            s * s * s * 24;
+            3 * q * q * s * (longBlade ? 108 : 106) +
+            3 * q * s * s * (longBlade ? 50 : 47) +
+            s * s * s * (longBlade ? 7 : 24);
         const y =
             q * q * q * 253 +
-            3 * q * q * s * 305 +
-            3 * q * s * s * 367 +
-            s * s * s * 375;
+            3 * q * q * s * (longBlade ? 315 : 305) +
+            3 * q * s * s * (longBlade ? 393 : 367) +
+            s * s * s * (longBlade ? 429 : 375);
         c.globalAlpha = sin(Math.PI * s) * 0.95;
         line(c, `M${x + 3} ${y - 4} l-7 8`, gray(255), 2.2);
         line(c, `M${x - 4} ${y} h8`, gray(238), 0.8);
