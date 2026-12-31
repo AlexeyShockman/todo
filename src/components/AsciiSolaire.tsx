@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { solaireColors, solaireSymbols } from './solaire/defaults';
-import { paintWinter, paintLights, paintSolaire, paintPlume, paintSnow } from './solaire/illustration';
+import { paintWinter, paintLights, paintSolaireBack, paintCape, paintSolaire, paintPlume, paintSnow } from './solaire/illustration';
 
 type Props = {
     colors?: Partial<typeof solaireColors>;
@@ -58,13 +58,15 @@ export default function AsciiSolaire({
         if(!canvas || !ctx) return;
         const fieldCanvas = document.createElement('canvas');
         const backdropCanvas = document.createElement('canvas');
+        const actorBackCanvas = document.createElement('canvas');
         const actorCanvas = document.createElement('canvas');
         const atlas = document.createElement('canvas');
         const field = fieldCanvas.getContext('2d',{willReadFrequently:true});
         const backdrop = backdropCanvas.getContext('2d');
+        const actorBack = actorBackCanvas.getContext('2d');
         const actor = actorCanvas.getContext('2d');
         const glyphInk = atlas.getContext('2d');
-        if(!field || !backdrop || !actor || !glyphInk) return;
+        if(!field || !backdrop || !actorBack || !actor || !glyphInk) return;
 
         const glyphs = Array.from(symbols || solaireSymbols).filter(s=>s.trim()).slice(0,40);
         if(!glyphs.length) glyphs.push('.');
@@ -99,6 +101,11 @@ export default function AsciiSolaire({
             field.save();
             field.scale(cols/440,rows/440);
             paintLights(field,time.current,weather);
+            field.restore();
+            field.drawImage(actorBackCanvas,0,0);
+            field.save();
+            field.scale(cols/440,rows/440);
+            paintCape(field,time.current,weather);
             field.restore();
             field.drawImage(actorCanvas,0,0);
             field.save();
@@ -153,7 +160,7 @@ export default function AsciiSolaire({
                 raf=requestAnimationFrame(tick);
         }
         function resize(){
-            if(!canvas||!ctx||!field||!backdrop||!actor||!glyphInk)return;
+            if(!canvas||!ctx||!field||!backdrop||!actorBack||!actor||!glyphInk)return;
             const w=canvas.clientWidth,h=canvas.clientHeight;
             if(!w||!h){rows=0;sync();return;}
             const ratio=Math.min(window.devicePixelRatio||1,2);
@@ -163,11 +170,13 @@ export default function AsciiSolaire({
             cw=Math.max(1,Math.ceil(ch*.61));
             cols=Math.ceil(canvas.width/cw);
             rows=Math.ceil(canvas.height/ch);
-            fieldCanvas.width=backdropCanvas.width=actorCanvas.width=cols;
-            fieldCanvas.height=backdropCanvas.height=actorCanvas.height=rows;
+            fieldCanvas.width=backdropCanvas.width=actorBackCanvas.width=actorCanvas.width=cols;
+            fieldCanvas.height=backdropCanvas.height=actorBackCanvas.height=actorCanvas.height=rows;
             backdrop.setTransform(cols/440,0,0,rows/440,0,0);
+            actorBack.setTransform(cols/440,0,0,rows/440,0,0);
             actor.setTransform(cols/440,0,0,rows/440,0,0);
             paintWinter(backdrop);
+            paintSolaireBack(actorBack);
             paintSolaire(actor);
             atlas.width=cw*glyphs.length;
             atlas.height=ch*STEPS*MATERIALS;

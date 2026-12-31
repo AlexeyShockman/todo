@@ -281,27 +281,39 @@ function mail(c: Ctx, d: string, x: number, y: number, w: number, h: number) {
 function raisedArm(c: Ctx, mirror: boolean) {
     c.save();
     if(mirror) {c.translate(320,0);c.scale(-1,1);}
-    // Inner arm chainmail follows the upward forearm shape.
-    mail(c,'M121 257 Q106 259 94 247 L79 223 62 194 Q57 181 67 178 L80 177 98 204 117 222 134 234Z',55,175,84,86);
-    path(c,'M112 256 Q96 252 92 239 L104 221 Q115 222 129 233 L134 250Z',
-        metal(c,94,134),'#323944',2);
-    path(c,'M97 238 78 213 Q73 207 75 199 L87 192 109 217 116 228 104 239Z',
-        metal(c,76,115),'#303644',2);
-    line(c,'M80 205 L101 227 M91 200 L109 222','#d5dce1',1.8);
-    path(c,'M76 212 64 198 65 193 84 182 92 190 96 200 88 209Z',
-        metal(c,64,96),'#3a414c',2);
-    line(c,'M70 196 L84 189 M75 203 89 196','#e1e5e6',1.5);
-    // Rounded plated gauntlet with four individual fingers and curled thumb.
-    path(c,`M64 193 Q54 187 53 176 L50 166 Q49 162 53 159 L58 162 58 148 Q59 143 64 144
-        L69 153 68 142 Q69 137 74 139 L78 151 80 143 Q84 139 87 144 L88 157
-        91 151 Q95 148 98 153 L96 168 Q95 178 87 185 L80 191Z`,
-        metal(c,49,98),'#202b39',2);
-    line(c,'M58 162 L62 173 M69 153 71 167 M78 151 80 164 M88 157 86 166 M56 177 Q69 171 87 174','#c1cbd2',1.55);
-    line(c,'M65 190 Q77 186 87 180','#f1f0e9',1.7);
+    // The salute is a wide, nearly straight diagonal. Draw the plated arm
+    // along its own axis so the wrist and open, upturned palm follow that line.
+    c.translate(124,244);
+    c.rotate(-Math.PI*.78);
+    mail(c,'M-8 -15 Q5 -20 17 -16 L39 -12 54 -11 79 -12 Q89 -9 88 2 L82 12 51 12 35 15 13 17 Q0 16 -8 12Z',
+        -9,-21,99,42);
+    path(c,'M-5 -18 Q10 -22 22 -13 L31 -9 29 10 Q19 21 4 18 L-7 12Z',
+        linear(c,0,-18,0,20,[[0,'#8e9da8'],[.25,'#d7e1e2'],[.46,'#9aa7ad'],[.75,'#58697b'],[1,'#343f50']]),
+        '#323944',2);
+    line(c,'M2 -16 Q14 -18 25 -11 M-1 14 Q15 18 27 9','#c9d4db',1.7);
+    path(c,'M27 -12 Q38 -15 45 -11 L51 -3 47 10 Q37 16 28 11 L24 4Z',
+        linear(c,0,-14,0,15,[[0,'#acb8bd'],[.27,'#ebeee5'],[.62,'#8997a3'],[1,'#4e5969']]),'#364352',2);
+    line(c,'M32 -8 Q42 -11 47 -5 M30 8 Q39 13 45 8','#dbe3e3',1.5);
+    path(c,'M46 -11 Q61 -14 77 -11 L84 -7 84 8 77 13 Q63 12 49 12 L45 6Z',
+        linear(c,0,-14,0,14,[[0,'#8294a6'],[.23,'#d6dfe0'],[.42,'#e7e9e5'],[.63,'#7f909f'],[1,'#465769']]),
+        '#303d4b',2);
+    line(c,'M49 -7 Q64 -9 78 -6 M51 6 Q63 10 77 7','#dbe1e3',1.7);
+    path(c,'M76 -13 Q83 -14 89 -10 L90 9 84 14 77 12Z',
+        linear(c,0,-13,0,13,[[0,'#939faa'],[.3,'#e8e9de'],[.68,'#8695a3'],[1,'#4b596a']]),'#3a414c',1.8);
+    line(c,'M81 -11 L82 12 M86 -10 87 11','#dce3e0',1.3);
+    // Fingers point outward, the thumb curls back under the shallow palm.
+    path(c,`M89 -9 Q94 -13 100 -13 L109 -13 Q115 -13 116 -9 Q116 -6 112 -5
+        L117 -4 Q121 -1 117 2 L110 3 Q115 4 115 7 Q114 10 109 10
+        L103 9 Q109 13 106 16 Q102 18 97 14 L91 8 Q87 10 87 5Z`,
+        linear(c,0,-13,0,18,[[0,'#c7d0d5'],[.28,'#edf0e9'],[.6,'#a4b0ba'],[1,'#526273']]),
+        '#253444',2);
+    line(c,'M97 -8 Q104 -7 112 -5 M99 -2 Q107 1 116 2 M97 4 Q103 6 109 10 M91 -6 Q95 -2 96 7',
+        '#778694',1.4);
+    line(c,'M99 -10 L111 -9 M101 -5 L115 -3 M102 1 L113 5','#e3e7e1',1.35);
     c.restore();
 }
 
-export function paintSolaire(c: Ctx) {
+export function paintSolaireBack(c: Ctx) {
     c.lineCap='round'; c.lineJoin='round';
     // His iconic round shield is strapped behind his back for the raised arms gesture.
     ellipse(c,199,274,53,58,'#263341');
@@ -321,12 +333,35 @@ export function paintSolaire(c: Ctx) {
     path(c,'M-4 -28 H4 V-14 H-4Z','#a28554');
     line(c,'M-12 -14 H12','#bc9e6d',4);
     circle(c,0,-29,5,'#c2af7e'); c.restore();
-    // A layered green cloak frames the stocky body.
-    path(c,`M126 232 Q153 220 193 232 Q216 254 217 299 L231 346 210 340 197 353 182 343
-        157 355 137 344 115 351 99 337 92 346 111 290 Q108 256 126 232Z`,
-        linear(c,93,0,233,0,[[0,'#244738'],[.25,'#4e7952'],[.47,'#324e39'],[.7,'#406645'],[1,'#172e29']]),'#1d3032',2);
-    line(c,'M114 272 Q106 321 102 337 M203 272 Q214 314 218 340 M126 273 Q121 322 117 343 M190 273 Q195 326 207 345',
+}
+
+export function paintCape(c: Ctx, time: number, intensity: number) {
+    // Cloth is pinned at the shoulders. The farther from those pins, the more a
+    // fold responds to the breeze; adjacent hems lag each other as a soft wave.
+    const breeze=(.78+intensity*.15);
+    const wave=(phase: number)=>breeze*(Math.sin(time*1.7+phase)*5.5+Math.sin(time*2.7+phase*.6)*1.5);
+    const hemLeft=wave(0), hemRight=wave(1.7), hemCenter=wave(.85);
+    const liftLeft=Math.sin(time*1.7-.45)*2.1*breeze;
+    const liftRight=Math.sin(time*1.7+1.25)*2.4*breeze;
+    c.lineCap='round'; c.lineJoin='round';
+    path(c,`M126 232 Q153 220 193 232 Q216 254 ${217+hemRight*.25} 299
+        L${233+hemRight} ${345+liftRight} ${210+hemRight*.83} ${340+liftRight*.8}
+        ${197+hemCenter*.65} ${353+liftRight*.45} ${182+hemCenter*.7} 343
+        ${157+hemCenter*.5} 355 ${137+hemCenter*.6} 344
+        ${115+hemLeft*.7} ${351+liftLeft*.5} ${99+hemLeft*.8} ${337+liftLeft}
+        ${90+hemLeft} ${346+liftLeft} ${111+hemLeft*.25} 290 Q108 256 126 232Z`,
+        linear(c,90+hemLeft,0,235+hemRight,0,[[0,'#244738'],[.25,'#4e7952'],[.47,'#324e39'],[.7,'#406645'],[1,'#172e29']]),'#1d3032',2);
+    line(c,`M114 272 Q${106+hemLeft*.38} 321 ${102+hemLeft*.8} ${337+liftLeft}
+        M203 272 Q${214+hemRight*.4} 314 ${218+hemRight*.9} ${340+liftRight}
+        M126 273 Q${121+hemLeft*.35} 322 ${117+hemLeft*.65} ${343+liftLeft*.6}
+        M190 273 Q${195+hemRight*.35} 326 ${207+hemRight*.7} ${345+liftRight*.7}`,
         '#769064',1.6);
+    line(c,`M${96+hemLeft*.9} ${339+liftLeft} L${91+hemLeft} ${344+liftLeft}
+        M${229+hemRight} ${343+liftRight} L${211+hemRight*.83} ${337+liftRight*.8}`, '#7a986a', 1.1);
+}
+
+export function paintSolaire(c: Ctx) {
+    c.lineCap='round'; c.lineJoin='round';
     // Mail legs and articulated steel boots.
     mail(c,'M121 307 L159 313 155 360 152 378 115 378 116 352Z',112,306,49,76);
     mail(c,'M163 313 L199 306 205 351 202 377 165 377 161 355Z',158,305,49,77);
@@ -398,16 +433,28 @@ export function paintPlume(c: Ctx, time: number, intensity: number) {
     c.save();
     // The red crest drapes off the back of the top of the helm. Its base stays anchored.
     c.translate(159,136);
-    c.rotate(Math.sin(time*1.4)*.045*intensity);
-    path(c,`M-3 3 Q-7 -8 -2 -17 Q-13 -33 8 -45 Q32 -58 51 -43 Q64 -35 58 -19
-      Q51 -25 44 -26 Q53 -10 46 -2 Q35 -18 25 -17 Q30 -4 18 2 Q11 -8 3 3Z`,
-      linear(c,-8,-40,53,-8,[[0,'#762d3d'],[.34,'#c93646'],[.53,'#ee5260'],[.74,'#b32c43'],[1,'#692b3b']]),
+    const breeze=.8+intensity*.15;
+    const sway=Math.sin(time*1.7+.3)*breeze;
+    const tip=Math.sin(time*1.7-.5)*breeze;
+    c.rotate(sway*.055);
+    path(c,`M-3 3 Q-7 -8 -2 -17 Q${-13+sway} -33 ${8+sway*2} ${-45+sway*2}
+        Q${32+tip*3.4} ${-58+tip*3} ${51+tip*5} ${-43+tip*3}
+        Q${64+tip*5} ${-35+tip*4} ${58+tip*6} ${-19+tip*4.5}
+        Q${51+tip*4} ${-25+tip*3} ${44+tip*3} ${-26+tip*2}
+        Q${53+tip*4} ${-10+tip*3} ${46+tip*4} ${-2+tip*3}
+        Q${35+sway*2} ${-18+sway*2} ${25+sway*2} ${-17+sway*1.5}
+        Q${30+sway*2} ${-4+sway*1.5} ${18+sway} 2 Q11 -8 3 3Z`,
+      linear(c,-8,-40,53+tip*3,-8,[[0,'#762d3d'],[.34,'#c93646'],[.53,'#ee5260'],[.74,'#b32c43'],[1,'#692b3b']]),
       '#492533',2);
-    line(c,'M0 -9 Q11 -41 34 -43 Q50 -40 57 -28 M3 -8 Q20 -30 38 -31 M6 -5 Q23 -20 42 -14',
+    line(c,`M0 -9 Q${11+sway} ${-41+sway*2} ${34+tip*3} ${-43+tip*3}
+        Q${50+tip*4} ${-40+tip*4} ${57+tip*5} ${-28+tip*3}
+        M3 -8 Q${20+sway} ${-30+sway} ${38+tip*3} ${-31+tip*2}
+        M6 -5 Q${23+sway} -20 ${42+tip*3} ${-14+tip*2}`,
         '#f06770',2.1);
-    for(let i=0;i<9;i++){
-        const x=12+i*4.8;
-        line(c,`M${x} ${-43+Math.sin(i*.45)*4} q-9 10 -11 19`,'#883145',1);
+    for(let i=0;i<8;i++){
+        const x=12+i*4.8+tip*i*.45;
+        const y=-43+Math.sin(i*.45)*4+tip*i*.4;
+        line(c,`M${x} ${y} q-9 10 -11 19`,'#883145',1);
     }
     path(c,'M-7 0 Q0 -5 8 0 L8 5 Q0 8 -7 5Z','#b7ab70','#524b40',1);
     c.restore();
